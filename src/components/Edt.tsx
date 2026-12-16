@@ -16,6 +16,8 @@ interface CourseEvent {
 }
 
 const STORAGE_KEY = 'edt-program';
+// le numéro étudiant sert directement de code ADE (edt individuel)
+const STUDENT_ID = /^\d{8}$/;
 
 // lundi 00:00 de la semaine de d
 const monday = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
@@ -47,7 +49,7 @@ function Search({ onPick }: { onPick: (program: Program) => void }) {
   useEffect(() => {
     const term = q.trim();
     setError(null);
-    if (term.length < 2) return setResults(null);
+    if (term.length < 2 || STUDENT_ID.test(term)) return setResults(null);
     const t = setTimeout(() => {
       setLoading(true);
       api<Program[]>(`/api/programs?q=${encodeURIComponent(term)}`)
@@ -64,12 +66,20 @@ function Search({ onPick }: { onPick: (program: Program) => void }) {
     <div className="edt-search">
       <div className="section-head">
         <h1 className="display-small">Ton emploi du temps</h1>
-        <p className="body-large">Sur Windows ou sur un ordi de la BU : choisis ton cursus, il est retenu pour la prochaine fois.</p>
+        <p className="body-large">Entre ton numéro étudiant ou cherche ton cursus.</p>
       </div>
       <label className="search-field">
         <i className="mdi mdi-magnify"></i>
-        <input autoFocus placeholder="Cherche ton cursus (ex. L2 informatique)" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input autoFocus placeholder="Numéro étudiant ou cursus (ex. L2 informatique)" value={q} onChange={(e) => setQ(e.target.value)} />
       </label>
+      {STUDENT_ID.test(q.trim()) && (
+        <div className="card results">
+          <button type="button" onClick={() => onPick({ code: q.trim(), name: 'Mon emploi du temps', faculty: `Numéro étudiant ${q.trim()}` })}>
+            <strong>Mon emploi du temps</strong>
+            <span>Numéro étudiant {q.trim()}</span>
+          </button>
+        </div>
+      )}
       {loading && <p className="body-medium muted">Recherche…</p>}
       {error && <p className="body-medium muted">Impossible de chercher : {error}</p>}
       {results?.length === 0 && <p className="body-medium muted">Aucun cursus ne correspond.</p>}
@@ -118,6 +128,7 @@ function Week({ program, onChange }: { program: Program; onChange: () => void })
       <div className="edt-head">
         <div>
           <h1 className="headline-small">{program.name}</h1>
+          {program.faculty && STUDENT_ID.test(program.code) && <p className="body-medium muted">{program.faculty}</p>}
           <p className="body-medium muted">
             Semaine du {start.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
           </p>
@@ -150,6 +161,11 @@ function Week({ program, onChange }: { program: Program; onChange: () => void })
             </button>
           </p>
         </div>
+      )}
+      {events?.length === 0 && (
+        <p className="body-medium muted">
+          Aucun cours cette année pour {STUDENT_ID.test(program.code) ? 'ce numéro étudiant' : 'ce cursus'} : vérifie-le.
+        </p>
       )}
       {!events && !error && <p className="body-medium muted">Chargement…</p>}
       {events && (
