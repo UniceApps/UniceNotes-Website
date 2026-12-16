@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Edt from '../components/Edt';
+---
+
+<Layout title="Emploi du temps — UniceNotes" description="Ton emploi du temps ADE de l'Université Côte d'Azur, sur ordi.">
+  <main class="wrap page edt">
+    <Edt client:only="react">
+      <p slot="fallback" class="body-medium muted">Chargement…</p>
+    </Edt>
+  </main>
+</Layout>

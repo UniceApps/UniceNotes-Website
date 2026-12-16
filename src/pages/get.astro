@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const APP_STORE = 'https://apps.apple.com/fr/app/unicenotes/id1668992337';
+const PLAY_STORE = 'https://play.google.com/store/apps/details?id=fr.hugofnm.unicenotes';
+---
+
+<Layout title="Télécharger UniceNotes">
+  <main class="wrap page get" data-app-store={APP_STORE} data-play-store={PLAY_STORE}>
+    <h1 class="display-small">Télécharger UniceNotes</h1>
+    <div class="store-buttons">
+      <a href={APP_STORE}><img src="/assets/img/appstore.png" alt="App Store" /></a>
+      <a href={PLAY_STORE}><img src="/assets/img/googleplay.png" alt="Google Play" /></a>
+    </div>
+    <p class="body-medium">Sur ordi ? <a href="/edt">Ouvre ton emploi du temps sur le web</a>.</p>
+  </main>
+</Layout>
+
+<script>
+  // redirige vers le bon store selon l'appareil
+  const main = document.querySelector<HTMLElement>('main.get');
+  const ua = navigator.userAgent;
+  if (main && /iPhone|iPad|iPod/i.test(ua)) location.replace(main.dataset.appStore!);
+  else if (main && /Android/i.test(ua)) location.replace(main.dataset.playStore!);
+</script>

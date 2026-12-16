@@ -1,0 +1,69 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+interface License {
+  title: string;
+  href: string;
+  src: string;
+  note?: string;
+}
+
+const LICENSES: License[] = [
+  { title: 'UniceNotes', href: 'https://github.com/UniceApps/UniceNotes', src: 'https://raw.githubusercontent.com/UniceApps/UniceNotes/refs/heads/main/LICENCE' },
+  { title: 'React Native', href: 'https://github.com/facebook/react-native', src: 'https://raw.githubusercontent.com/facebook/react-native/refs/heads/main/LICENSE' },
+  { title: 'Expo', href: 'https://github.com/expo/expo', src: 'https://raw.githubusercontent.com/expo/expo/refs/heads/main/LICENSE', note: 'Tous les composants Expo héritent de cette licence.' },
+  { title: 'React Native Paper', href: 'https://github.com/callstack/react-native-paper', src: 'https://raw.githubusercontent.com/callstack/react-native-paper/refs/heads/master/LICENSE.md' },
+  { title: 'React Navigation', href: 'https://github.com/react-navigation/react-navigation', src: 'https://raw.githubusercontent.com/react-navigation/react-navigation/refs/heads/main/packages/core/LICENSE' },
+];
+
+// textes récupérés au build : page statique, rien à charger côté visiteur
+const texts = await Promise.all(
+  LICENSES.map((l) =>
+    fetch(l.src)
+      .then((r) => (r.ok ? r.text() : null))
+      .catch(() => null),
+  ),
+);
+---
+
+<Layout title="Mentions légales — UniceNotes">
+  <main class="wrap page prose">
+    <h1>Mentions légales</h1>
+    <h2>Application sous licence MIT</h2>
+    <p>
+      Application développée par Hugo Meleiro (sous le pseudonyme hugofnm) et distribuée par Apple Distribution International Ltd.
+      pour l'Apple App Store et Google Commerce Ltd. pour le Google Play Store.
+    </p>
+    <div class="chip-stack">
+      <a class="chip" href="https://github.com/UniceApps/UniceNotes" target="_blank" rel="noopener"><i class="mdi mdi-source-branch"></i>Code source · UniceApps/UniceNotes</a>
+      <a class="chip" href="/branding/Charte%20graphique.pdf"><i class="mdi mdi-palette-outline"></i>Charte graphique</a>
+      <a class="chip" href="/eula"><i class="mdi mdi-file-document-outline"></i>Conditions générales d'utilisation</a>
+      <a class="chip" href="/privacy"><i class="mdi mdi-shield-account-outline"></i>Politique de confidentialité</a>
+      <a class="chip" href="/support"><i class="mdi mdi-email-outline"></i>Contact</a>
+    </div>
+
+    <h2>Licences</h2>
+    <div class="licenses">
+      {
+        LICENSES.map((l, i) => (
+          <details class="card license">
+            <summary>
+              <strong>{l.title}</strong>
+              <a href={l.href} target="_blank" rel="noopener">{l.href.replace('https://github.com/', '@')}</a>
+            </summary>
+            {l.note && <p class="body-small muted">{l.note}</p>}
+            {texts[i] ? <pre>{texts[i]}</pre> : <p><a href={l.src}>Lire la licence</a></p>}
+          </details>
+        ))
+      }
+    </div>
+
+    <h2>Marques</h2>
+    <p>All I Want For Christmas Is You - Mariah Carey reprise au piano par <a href="https://www.youtube.com/watch?v=ES9MhTnnlag">Rousseau</a>. Cette musique est utilisée à des fins non-commerciales.</p>
+    <p>Les logos ainsi que les marques Outlook® et Microsoft sont des marques déposées du groupe de sociétés Microsoft.</p>
+    <p>La marque "Université Côte d'Azur" ainsi que ses logos sont des marques déposées et la propriété exclusive de l'Université Côte d'Azur.</p>
+    <p>Les marques PRONOTE, PRONOTE Campus et leurs logos associés sont des marques déposées exclusives de la société INDEX ÉDUCATION.</p>
+    <p>La marque Moodle et le logo Moodle sont des marques déposées de Moodle Pty Ltd (ou de ses entités associées).</p>
+    <p>La marque "Izly by Crous" et ses logos associés sont des marques déposées du Centre National des Œuvres Universitaires et Scolaires (Cnous) et des Crous.</p>
+  </main>
+</Layout>

@@ -1,0 +1,78 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const ERROR_CODES: [string, string][] = [
+  ['0xL', 'Erreur au login'],
+  ['0xG', 'Erreur à la récupération des notes'],
+  ['0xC', 'Erreur à la récupération du calendrier'],
+  ['0xP', 'Erreur à la récupération des semestres'],
+  ['0xS', 'Erreur à la connexion au serveur'],
+  ['0xI', "Mot de passe ou nom d'utilisateur incorrect"],
+  ['0xB', 'Authentification via SecureStore annulée (FaceID ou TouchID)'],
+  ['0xF', 'Connexion à des services indisponibles via le serveur de backup'],
+  ['0xT', "Vous n'êtes pas connecté à Internet"],
+  ['0xR', 'Erreur à la récupération des ressources locales'],
+];
+---
+
+<Layout title="Support — UniceNotes">
+  <main class="wrap page prose">
+    <h1>Support</h1>
+    <p class="body-large">
+      Cette application est développée et tenue par un étudiant. Je ne peux pas assurer qu'elle fonctionne 24/7, mais je fais de
+      mon mieux pour qu'elle soit à jour et fonctionnelle le plus souvent possible :)
+    </p>
+    <p><a class="btn btn-contained" href="/bugform"><i class="mdi mdi-send"></i>Signaler un bug</a></p>
+
+    <div class="faq">
+      <details class="card">
+        <summary>L'emploi du temps affiché est incorrect.</summary>
+        <div class="body-medium">
+          Dans l'onglet EDT, touche les trois points en haut à droite puis « Voir un autre EDT ». Tape un mot clé de ton cursus
+          (ex. Droit privé) et choisis-le. Sur ordi, l'<a href="/edt">EDT web</a> fonctionne pareil.
+        </div>
+      </details>
+      <details class="card">
+        <summary>Telle fonctionnalité de l'application ne marche pas.</summary>
+        <div class="body-medium">
+          Dans 90% des cas, se déconnecter de l'application (Mon Compte > Supprimer mes données) puis désinstaller et réinstaller
+          l'application résout un certain nombre de problèmes.
+        </div>
+      </details>
+      <details class="card">
+        <summary>J'ai changé de téléphone et mon application ne fonctionne plus...</summary>
+        <div class="body-medium">
+          Le transfert de mot de passe entre téléphones est bloqué pour des raisons de sécurité. Supprime ton compte de
+          l'application (Paramètres > Forcer la suppression des données) et reconnecte-toi.
+        </div>
+      </details>
+      <details class="card">
+        <summary>Mon semestre n'est pas disponible. / Mes notes ne sont pas disponibles.</summary>
+        <div class="body-medium">
+          Les semestres et les notes sont ajoutés au fur et à mesure par la direction des études de ton département. UniceNotes ne
+          peut pas afficher les notes d'un semestre qui n'est pas encore disponible au visionnage.
+        </div>
+      </details>
+      <details class="card">
+        <summary>J'ai un code d'erreur et je ne sais pas quoi faire.</summary>
+        <ul class="body-medium">{ERROR_CODES.map(([code, label]) => <li>EC={code} → {label}</li>)}</ul>
+      </details>
+      <details class="card">
+        <summary>Je me suis fait ban d'UniceNotes.</summary>
+        <div class="body-medium">ratio + pleure</div>
+      </details>
+      <details class="card">
+        <summary>Je veux supprimer mon compte ainsi que mes données.</summary>
+        <div class="body-medium">Mon Compte > Supprimer mes données. Toutes les données sont stockées localement sur ton téléphone.</div>
+      </details>
+      <details class="card">
+        <summary>Je veux aider à développer l'application.</summary>
+        <div class="body-medium">Pull request ou issue sur le <a href="https://github.com/UniceApps/UniceNotes">repo GitHub</a>.</div>
+      </details>
+    </div>
+
+    <h2>Contact</h2>
+    <p>Tu peux signaler un bug via <a href="/bugform">le formulaire</a> ou par mail à l'adresse : app at metrixmedia.fr</p>
+    <p class="body-small muted">© {new Date().getFullYear()} - MetrixMedia</p>
+  </main>
+</Layout>
