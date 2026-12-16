@@ -193,17 +193,90 @@ function Week({ program, onChange }: { program: Program; onChange: () => void })
   );
 }
 
-export default function Edt() {
-  const [program, setProgram] = useState<Program | null>(readProgram);
+const APP_STORE = 'https://apps.apple.com/fr/app/unicenotes/id1668992337';
+const PLAY_STORE = 'https://play.google.com/store/apps/details?id=fr.hugofnm.unicenotes';
+const CODE = /^[A-Za-z0-9_-]{1,32}$/;
 
+// liens partagés depuis l'app : /edt/{code} et /edt/course/{hash}, mêmes formes que unicenotes://
+type Link = { kind: 'edt'; code: string } | { kind: 'course'; hash: string };
+
+function parseLink(pathname: string): Link | null {
+  const course = /^\/edt\/course\/([0-9A-Za-z]{7})\/?$/.exec(pathname);
+  if (course) return { kind: 'course', hash: course[1] };
+  const edt = /^\/edt\/([^/]+)\/?$/.exec(pathname);
+  const code = edt && decodeURIComponent(edt[1]);
+  return code && CODE.test(code) ? { kind: 'edt', code } : null;
+}
+
+const appUrl = (link: Link) => (link.kind === 'edt' ? `unicenotes://edt/${link.code}` : `unicenotes://edt/course/${link.hash}`);
+const isMobile = () => /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+// tente d'ouvrir l'app, propose le store si elle n'est pas installée
+function OpenInApp({ link, onWeb }: { link: Link; onWeb: () => void }) {
+  const url = appUrl(link);
+  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  useEffect(() => {
+    location.href = url;
+  }, [url]);
+
+  return (
+    <div className="edt-search">
+      <div className="section-head">
+        <h1 className="display-small">{link.kind === 'edt' ? 'Emploi du temps partagé' : 'Cours partagé'}</h1>
+        <p className="body-large">Ouverture dans UniceNotes… Si rien ne se passe, l'appli n'est peut-être pas installée.</p>
+      </div>
+      <div className="store-buttons">
+        <a className="btn btn-contained" href={url}><i className="mdi mdi-open-in-app"></i>Ouvrir dans l'appli</a>
+        <a className="btn btn-tonal" href={ios ? APP_STORE : PLAY_STORE}>
+          <i className={`mdi ${ios ? 'mdi-apple' : 'mdi-google-play'}`}></i>Installer UniceNotes
+        </a>
+        <button type="button" className="btn btn-tonal" onClick={onWeb}><i className="mdi mdi-web"></i>Voir sur le web</button>
+      </div>
+    </div>
+  );
+}
+
+// nom du cursus d'un lien : retrouvé par son code, sinon le code lui-même
+function linkedProgram(code: string): Program {
+  return STUDENT_ID.test(code)
+    ? { code, name: 'Emploi du temps', faculty: `Numéro étudiant ${code}` }
+    : { code, name: code };
+}
+
+export default function Edt() {
+  const [link, setLink] = useState<Link | null>(() => parseLink(location.pathname));
+  const [web, setWeb] = useState(() => !isMobile());
+  const [program, setProgram] = useState<Program | null>(() =>
+    link?.kind === 'edt' ? linkedProgram(link.code) : readProgram(),
+  );
+
+  useEffect(() => {
+    if (link?.kind !== 'edt' || STUDENT_ID.test(link.code)) return;
+    api<Program[]>(`/api/programs?q=${encodeURIComponent(link.code)}`)
+      .then((list) => {
+        const found = list.find((p) => p.code === link.code);
+        if (found) setProgram((current) => (current?.code === found.code ? found : current));
+      })
+      .catch(() => {});
+  }, [link]);
+
+  // un lien partagé s'affiche sans remplacer le cursus retenu
+  const leaveLink = () => {
+    if (!link) return;
+    history.replaceState(null, '', '/edt');
+    setLink(null);
+  };
   const pick = (p: Program) => {
+    leaveLink();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
     setProgram(p);
   };
   const reset = () => {
-    localStorage.removeItem(STORAGE_KEY);
+    if (link) leaveLink();
+    else localStorage.removeItem(STORAGE_KEY);
     setProgram(null);
   };
 
+  if (link && !web) return <OpenInApp link={link} onWeb={() => setWeb(true)} />;
   return program ? <Week program={program} onChange={reset} /> : <Search onPick={pick} />;
 }

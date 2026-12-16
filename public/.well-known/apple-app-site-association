@@ -1,0 +1,16 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["PT6BHRX2Z4.fr.hugofnm.unicenotes"],
+        "components": [
+          { "/": "/edt", "comment": "onglet emploi du temps" },
+          { "/": "/edt/*", "comment": "edt d'un cursus, d'un numéro étudiant ou d'un cours" }
+        ]
+      }
+    ]
+  },
+  "activitycontinuation": {
+    "apps": ["PT6BHRX2Z4.fr.hugofnm.unicenotes"]
+  }
+}

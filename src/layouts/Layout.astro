@@ -11,7 +11,7 @@ const {
   title = 'UniceNotes — Votre ENT. Dans votre poche.',
   description = "UniceNotes, le client non-officiel de l'ENT de l'Université Côte d'Azur : emploi du temps, prochain cours, Moodle, PronoteCampus, Outlook. Gratuit et open source.",
 } = Astro.props;
-const path = Astro.url.pathname.replace(/\.html$/, '');
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/^\/index$/, '/');
 const LOGO = 'https://raw.githubusercontent.com/UniceApps/UniceNotes/refs/heads/main/src/assets';
 ---
 
@@ -23,6 +23,14 @@ const LOGO = 'https://raw.githubusercontent.com/UniceApps/UniceNotes/refs/heads/
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.png" />
+    <link rel="canonical" href={new URL(path, Astro.site).href} />
+    <script is:inline>
+      // bannière safari : ouvre l'appli à l'adresse réelle (/edt/XXX compris)
+      var banner = document.createElement('meta');
+      banner.name = 'apple-itunes-app';
+      banner.content = 'app-id=1668992337, app-argument=' + location.href;
+      document.head.appendChild(banner);
+    </script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css" />
     <script is:inline>
       // thème posé avant le rendu : pas de flash

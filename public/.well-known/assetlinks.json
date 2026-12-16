@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "fr.hugofnm.unicenotes",
+      "sha256_cert_fingerprints": ["8D:63:0A:9D:88:82:0B:8E:E4:4C:CF:78:B0:81:3E:B2:E5:12:31:AD:9F:B1:1B:97:EF:8C:30:70:1B:3D:A5:38"]
+    }
+  }
+]
