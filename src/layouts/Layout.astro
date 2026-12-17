@@ -24,13 +24,8 @@ const LOGO = 'https://raw.githubusercontent.com/UniceApps/UniceNotes/refs/heads/
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.png" />
     <link rel="canonical" href={new URL(path, Astro.site).href} />
-    <script is:inline>
-      // bannière safari : ouvre l'appli à l'adresse réelle (/edt/XXX compris)
-      var banner = document.createElement('meta');
-      banner.name = 'apple-itunes-app';
-      banner.content = 'app-id=1668992337, app-argument=' + location.href;
-      document.head.appendChild(banner);
-    </script>
+    <!-- bannière safari : lue au parsing seulement, /edt/XXX réécrit par functions/_middleware.ts -->
+    <meta name="apple-itunes-app" content={`app-id=1668992337, app-argument=${new URL(path === "/404" ? "/" : path, Astro.site).href}`} />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css" />
     <script is:inline>
       // thème posé avant le rendu : pas de flash
